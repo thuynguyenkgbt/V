@@ -17,73 +17,124 @@ jobs:
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
-      - name: Tao du an Android
+
+      - name: Create Project and Manifest
         run: |
           mkdir -p src/main/java/com/dichpd
-          cat > settings.gradle.kts <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-          rootProject.name = "dichphude"
-          EOF
-          cat > build.gradle.kts <<'EOF'
-          plugins {
-              id("com.android.application") version "8.5.2"
-              id("org.jetbrains.kotlin.android") version "1.9.24"
-          }
 
-          android {
-              namespace = "com.dichpd"
-              compileSdk = 34
-              defaultConfig {
-                  applicationId = "com.dichpd.app"
-                  minSdk = 26
-                  targetSdk = 34
-                  versionCode = 1
-                  versionName = "1.0"
-              }
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-              kotlinOptions {
-                  jvmTarget = "17"
-                  freeCompilerArgs += "-XXLanguage:+UnitConversionsOnArbitraryExpressions"
-              }
-          }
+          # 1. Tạo file cấu hình Gradle (dùng printf cho ổn định)
+          printf '%s\n' \
+          'pluginManagement {' \
+          '    repositories {' \
+          '        google()' \
+          '        mavenCentral()' \
+          '        gradlePluginPortal()' \
+          '    }' \
+          '}' \
+          'dependencyResolutionManagement {' \
+          '    repositories {' \
+          '        google()' \
+          '        mavenCentral()' \
+          '    }' \
+          '}' \
+          'rootProject.name = "dichphude"' > settings.gradle.kts
 
-          dependencies {
-              implementation("androidx.core:core-ktx:1.13.1")
-              implementation("com.google.mlkit:text-recognition:16.0.1")
-              implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
-              implementation("com.google.mlkit:text-recognition-japanese:16.0.1")
-              implementation("com.google.mlkit:text-recognition-korean:16.0.1")
-              implementation("com.google.mlkit:translate:17.0.3")
-              implementation("com.google.mlkit:language-id:17.0.6")
-          }
-          EOF
-          cat > gradle.properties <<'EOF'
-          android.useAndroidX=true
-          org.gradle.jvmargs=-Xmx3g
-          kotlin.code.style=official
-          EOF
-          # ... (Phần tạo các file XML, Kotlin và Service giữ nguyên như file gốc của bạn) ...
+          # 2. Tạo build.gradle.kts với cấu hình sourceSets rõ ràng
+          printf '%s\n' \
+          'plugins {' \
+          '    id("com.android.application") version "8.5.2"' \
+          '    id("org.jetbrains.kotlin.android") version "1.9.24"' \
+          '}' \
+          '' \
+          'android {' \
+          '    namespace = "com.dichpd"' \
+          '    compileSdk = 34' \
+          '    defaultConfig {' \
+          '        applicationId = "com.dichpd.app"' \
+          '        minSdk = 26' \
+          '        targetSdk = 34' \
+          '        versionCode = 1' \
+          '        versionName = "1.0"' \
+          '    }' \
+          '    compileOptions {' \
+          '        sourceCompatibility = JavaVersion.VERSION_17' \
+          '        targetCompatibility = JavaVersion.VERSION_17' \
+          '    }' \
+          '    kotlinOptions {' \
+          '        jvmTarget = "17"' \
+          '        freeCompilerArgs += "-XXLanguage:+UnitConversionsOnArbitraryExpressions"' \
+          '    }' \
+          '    sourceSets {' \
+          '        getByName("main") {' \
+          '            manifest.srcFile("src/main/AndroidManifest.xml")' \
+          '        }' \
+          '    }' \
+          '}' \
+          '' \
+          'dependencies {' \
+          '    implementation("androidx.core:core-ktx:1.13.1")' \
+          '    implementation("com.google.mlkit:text-recognition:16.0.1")' \
+          '    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")' \
+          '    implementation("com.google.mlkit:text-recognition-japanese:16.0.1")' \
+          '    implementation("com.google.mlkit:text-recognition-korean:16.0.1")' \
+          '    implementation("com.google.mlkit:translate:17.0.3")' \
+          '    implementation("com.google.mlkit:language-id:17.0.6")' \
+          '}' > build.gradle.kts
+
+          # 3. Tạo gradle.properties
+          printf '%s\n' \
+          'android.useAndroidX=true' \
+          'org.gradle.jvmargs=-Xmx3g' \
+          'kotlin.code.style=official' > gradle.properties
+
+          # 4. Tạo AndroidManifest.xml bằng printf (đảm bảo không lỗi)
+          printf '%s\n' \
+          '<?xml version="1.0" encoding="utf-8"?>' \
+          '<manifest xmlns:android="http://schemas.android.com/apk/res/android">' \
+          '    <uses-permission android:name="android.permission.INTERNET" />' \
+          '    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />' \
+          '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />' \
+          '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />' \
+          '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' \
+          '    <uses-permission android:name="android.permission.RECORD_AUDIO" />' \
+          '    <application' \
+          '        android:label="Dịch Phụ Đề"' \
+          '        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">' \
+          '        <activity' \
+          '            android:name=".MainActivity"' \
+          '            android:exported="true">' \
+          '            <intent-filter>' \
+          '                <action android:name="android.intent.action.MAIN" />' \
+          '                <category android:name="android.intent.category.LAUNCHER" />' \
+          '            </intent-filter>' \
+          '        </activity>' \
+          '        <service' \
+          '            android:name=".CaptureService"' \
+          '            android:exported="false"' \
+          '            android:foregroundServiceType="mediaProjection" />' \
+          '    </application>' \
+          '</manifest>' > src/main/AndroidManifest.xml
+
+          # 5. Kiểm tra file đã tồn tại chưa
+          echo "--- Checking manifest file ---"
+          ls -la src/main/AndroidManifest.xml
+          if [ ! -f "src/main/AndroidManifest.xml" ]; then
+            echo "Error: AndroidManifest.xml was NOT created!"
+            exit 1
+          fi
+          echo "AndroidManifest.xml created successfully."
+
+      # Phần tạo MainActivity.kt và CaptureService.kt giữ nguyên như cũ
+      # ... (hãy dán lại phần code Kotlin của bạn vào đây) ...
+
       - name: Build APK
         run: gradle assembleDebug --no-daemon
+
       - uses: actions/upload-artifact@v4
         with:
           name: dich-phu-de-apk
           path: build/outputs/apk/debug/*.apk
+
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
